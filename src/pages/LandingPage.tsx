@@ -1,33 +1,101 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Code2 } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
+import { Button, CodeWindow, Progress, Reveal } from "@caeher/ui";
 import { AppHeader } from "../components/AppHeader";
-import { getChapters, SANDBOX_CHAPTER_NUMBERS } from "../data/chapters";
+import { BlockMiner } from "../components/landing/BlockMiner";
+import { HeroGrid } from "../components/landing/HeroGrid";
+import { HeroVisual } from "../components/landing/HeroVisual";
+import {
+  getChapters,
+  SANDBOX_CHAPTER_NUMBERS,
+  type Chapter,
+} from "../data/chapters";
 import { getChapterExerciseIds } from "../data/exercises";
 import { useLocale } from "../context/LocaleContext";
 import { getReadChapters } from "../lib/readProgress";
 import { getChapterPracticeStats } from "../lib/practiceProgress";
 import { useProgressRevision } from "../hooks/useProgressRevision";
 import { usePracticeProgress } from "../hooks/use-practice-progress";
+import { DocumentMeta } from "../components/DocumentMeta";
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CodeWindow,
-  Eyebrow,
-  Progress,
-  Reveal,
-  SectionHeading,
-  Stagger,
-} from "@caeher/ui";
+  LANDING_FAQ_KEYS,
+  buildAbsoluteUrl,
+  buildFaqPageJsonLd,
+  buildHomeAlternates,
+  buildLearningResourceJsonLd,
+  buildWebSiteJsonLd,
+  formatPageTitle,
+} from "../lib/seo";
+import { homePath } from "../lib/routes";
+
+const PHASES = [
+  { key: "foundations", from: 1, to: 4 },
+  { key: "transactions", from: 5, to: 8 },
+  { key: "network", from: 9, to: 12 },
+  { key: "beyond", from: 13, to: Infinity },
+] as const;
+
+const SECTION = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
+const HEADING = "landing-pixel text-3xl leading-tight text-balance sm:text-4xl";
 
 function preloadPyodide() {
   import("../lib/pyodide").then((m) => m.initPyodide()).catch(() => {});
+}
+
+type ChapterRowProps = {
+  chapter: Chapter;
+  isRead: boolean;
+  passed: number;
+  total: number;
+};
+
+function ChapterRow({ chapter, isRead, passed, total }: ChapterRowProps) {
+  const { t } = useTranslation();
+  const { chapterPath } = useLocale();
+
+  return (
+    <Link
+      to={chapterPath(chapter.folder)}
+      onMouseEnter={
+        SANDBOX_CHAPTER_NUMBERS.has(chapter.number) ? preloadPyodide : undefined
+      }
+      data-read={isRead}
+      className="landing-chapter"
+    >
+      <span className="landing-chapter-number landing-pixel">{chapter.number}</span>
+      <span className="min-w-0">
+        <span className="block text-lg font-semibold leading-snug">
+          {chapter.title}
+        </span>
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {isRead ? (
+            <span className="inline-flex items-center gap-1.5 text-(--btc)">
+              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+              {t("landing.read")}
+            </span>
+          ) : null}
+          {total > 0 ? (
+            <span className="inline-flex items-center gap-3">
+              {t("landing.exercises", { passed, total })}
+              {passed > 0 ? (
+                <Progress
+                  value={(passed / total) * 100}
+                  className="h-1 w-20"
+                  aria-label={t("exercise.progress")}
+                />
+              ) : null}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <ArrowRight
+        className="landing-chapter-arrow size-5 text-muted-foreground"
+        aria-hidden="true"
+      />
+    </Link>
+  );
 }
 
 export function LandingPage() {
@@ -37,177 +105,204 @@ export function LandingPage() {
   const progressRevision = useProgressRevision();
   const readChapters = useMemo(() => getReadChapters(), [progressRevision]);
   const practiceProgress = usePracticeProgress();
-  const firstChapter = chapters[0];
+  const isRead = (chapter: Chapter) => readChapters.has(String(chapter.number));
+  // Returning readers resume at the first chapter they have not finished.
+  const nextChapter = chapters.find((chapter) => !isRead(chapter)) ?? chapters[0];
+
+  const heroDescription = t("landing.hero");
+  const faqItems = useMemo(
+    () =>
+      LANDING_FAQ_KEYS.map((key) => ({
+        question: t(`landing.faq.items.${key}.q`),
+        answer: t(`landing.faq.items.${key}.a`),
+      })),
+    [t],
+  );
+  const homeRoute = homePath(locale);
+  const documentTitle = formatPageTitle(
+    locale === "es" ? "Guía de estudio" : "Study guide",
+  );
 
   return (
-    <div className="landing-page min-h-screen relative overflow-hidden bg-background text-foreground">
-      <div className="pointer-events-none absolute top-[-10%] left-[-10%] h-[50%] w-[50%] rounded-full bg-primary/10 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-ring/10 blur-[120px]" />
-
+    <div className="landing-page min-h-screen bg-background text-foreground">
+      <DocumentMeta
+        locale={locale}
+        title={documentTitle}
+        description={heroDescription}
+        pathname={homeRoute}
+        alternates={buildHomeAlternates()}
+        jsonLd={[
+          buildWebSiteJsonLd(locale),
+          buildLearningResourceJsonLd({
+            locale,
+            name: documentTitle,
+            description: heroDescription,
+            url: buildAbsoluteUrl(homeRoute),
+          }),
+          buildFaqPageJsonLd(faqItems),
+        ]}
+      />
       <AppHeader />
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="landing-hero mx-auto mb-16 grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
-          <Reveal className="text-center lg:text-left">
-            <Eyebrow dot className="justify-center lg:justify-start">
-              {t("header.subtitle")}
-            </Eyebrow>
-            <h1 className="mt-5 text-5xl font-extrabold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">
-              Programming<br /><span className="landing-title-accent">Bitcoin.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl lg:mx-0">
-              {t("landing.hero")}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-              {firstChapter ? (
-                <Button asChild size="lg">
-                  <Link to={chapterPath(firstChapter.folder)}>
-                    {t("landing.cta")}
-                    <ArrowRight className="size-4" />
-                  </Link>
+      <main>
+        <section className="relative overflow-hidden border-b border-border">
+          <HeroGrid />
+          <div
+            className={`${SECTION} relative grid gap-10 py-10 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2 lg:items-center lg:gap-12`}
+          >
+            <div className="min-w-0">
+              <h1 className="landing-title landing-pixel">
+                Programming{" "}
+                <span className="landing-glitch text-(--btc)" data-text="Bitcoin">
+                  Bitcoin
+                </span>
+              </h1>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
+                {t("landing.hero")}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {nextChapter ? (
+                  <Button asChild size="lg" className="landing-cta">
+                    <Link to={chapterPath(nextChapter.folder)}>
+                      {nextChapter.number === 1
+                        ? t("landing.cta")
+                        : t("landing.resume", { number: nextChapter.number })}
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                ) : null}
+                <Button asChild size="lg" variant="outline" className="rounded-none">
+                  <a href="#chapters">
+                    {t("landing.chaptersTitle")}
+                    <ArrowDown className="size-4" aria-hidden="true" />
+                  </a>
                 </Button>
-              ) : null}
-              <Button asChild size="lg" variant="outline">
-                <a href="#chapters">{t("landing.chaptersTitle")} <ArrowRight className="size-4" /></a>
-              </Button>
-            </div>
-            <div className="landing-facts mt-8 flex flex-wrap justify-center gap-4 text-xs text-muted-foreground lg:justify-start">
-              <span>{t("landing.chaptersCount", { count: chapters.length })}</span>
-              <span>Python 3</span>
-              <span>{t("landing.sandbox")}</span>
-            </div>
-          </Reveal>
-
-          <Reveal variant="fade" delay={120} className="landing-code min-w-0">
-            <CodeWindow
-              title="notebook.py"
-              files={["notebook.py", "ecc.py"]}
-              lines={[
-                "# Programming Bitcoin",
-                "from ecc import PrivateKey",
-                "",
-                "secret = b'hello bitcoin'",
-                "pk = PrivateKey(int.from_bytes(secret, 'big'))",
-                "print(pk.point.sec())",
-              ]}
-              statusLeft="Python 3"
-              statusRight={t("landing.sandbox")}
-              caret
-            />
-          </Reveal>
-        </div>
-
-        <section className="mb-16">
-          <Card className="overflow-hidden border-ring/30 bg-gradient-to-br from-card to-accent/30">
-            <CardContent className="flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-              <div className="max-w-2xl space-y-2">
-                <div className="flex items-center gap-2 text-ring">
-                  <Code2 className="size-5" />
-                  <Badge variant="gold">{t("practice.badge")}</Badge>
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight">
-                  {t("landing.practiceTitle")}
-                </h3>
-                <p className="leading-relaxed text-muted-foreground">
-                  {t("landing.practiceDescription")}
-                </p>
               </div>
-              <Button asChild size="lg">
+            </div>
+            <HeroVisual chapters={chapters} />
+          </div>
+        </section>
+
+        <section className={`${SECTION} py-20 sm:py-28`}>
+          <div className="mb-10 max-w-2xl">
+            <h2 className={HEADING}>{t("landing.mining.title")}</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              {t("landing.mining.description")}
+            </p>
+          </div>
+          <BlockMiner />
+        </section>
+
+        <section id="chapters" className="scroll-mt-16 border-t border-border">
+          <div className={`${SECTION} py-20 sm:py-28`}>
+            <h2 className={HEADING}>{t("landing.chaptersTitle")}</h2>
+            <div className="mt-12 space-y-16">
+              {PHASES.map((phase) => (
+                <div
+                  key={phase.key}
+                  className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12"
+                >
+                  <div className="self-start lg:sticky lg:top-24">
+                    <h3 className="text-xl font-semibold">
+                      {t(`landing.phases.${phase.key}.title`)}
+                    </h3>
+                    <p className="mt-2 max-w-xs leading-relaxed text-muted-foreground">
+                      {t(`landing.phases.${phase.key}.description`)}
+                    </p>
+                  </div>
+                  <div className="border-b border-border">
+                    {chapters
+                      .filter(({ number }) => number >= phase.from && number <= phase.to)
+                      .map((chapter) => {
+                        const { passed, total } = getChapterPracticeStats(
+                          getChapterExerciseIds(chapter.number),
+                          practiceProgress,
+                        );
+                        return (
+                          <ChapterRow
+                            key={chapter.id}
+                            chapter={chapter}
+                            isRead={isRead(chapter)}
+                            passed={passed}
+                            total={total}
+                          />
+                        );
+                      })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-border bg-card">
+          <div
+            className={`${SECTION} grid gap-10 py-20 lg:grid-cols-2 lg:items-center lg:gap-16`}
+          >
+            <div>
+              <h2 className={HEADING}>{t("landing.practiceTitle")}</h2>
+              <p className="mt-4 max-w-lg leading-relaxed text-muted-foreground">
+                {t("landing.practiceDescription")}
+              </p>
+              <Button asChild size="lg" className="landing-cta mt-8">
                 <Link to={practicePath()} onMouseEnter={preloadPyodide}>
                   {t("landing.openPractice")}
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+            <Reveal variant="fade" className="min-w-0">
+              <CodeWindow
+                title="notebook.py"
+                files={["notebook.py", "ecc.py"]}
+                lines={[
+                  "from ecc import PrivateKey",
+                  "",
+                  "secret = int.from_bytes(b'bitcoin', 'big')",
+                  "pk = PrivateKey(secret)",
+                  "print(pk.point.sec())",
+                ]}
+                statusLeft="Python 3"
+                statusRight="UTF-8"
+                caret
+              />
+            </Reveal>
+          </div>
         </section>
 
-        <section id="chapters" className="scroll-mt-24">
-          <SectionHeading
-            className="mb-8"
-            eyebrow={t("landing.chaptersCount", { count: chapters.length })}
-            title={t("landing.chaptersTitle")}
-          />
-
-          <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" step={60}>
-            {chapters.map((chapter) => {
-              const isRead = readChapters.has(String(chapter.number));
-              const hasSandbox = SANDBOX_CHAPTER_NUMBERS.has(chapter.number);
-              const exerciseStats = getChapterPracticeStats(
-                getChapterExerciseIds(chapter.number),
-                practiceProgress,
-              );
-              const exerciseProgress =
-                exerciseStats.total > 0
-                  ? (exerciseStats.passed / exerciseStats.total) * 100
-                  : 0;
-
-              return (
-                <Link
-                  key={chapter.id}
-                  to={chapterPath(chapter.folder)}
-                  onMouseEnter={hasSandbox ? preloadPyodide : undefined}
-                  className="landing-chapter group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                >
-                  <Card className="h-full bg-card/80 backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-ring/40 hover:shadow-lg">
-                    <CardHeader className="gap-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105">
-                          {chapter.number}
-                        </span>
-                        {isRead ? (
-                          <Badge variant="gold" className="gap-1 uppercase tracking-wider">
-                            <CheckCircle2 className="size-3" />
-                            {t("landing.read")}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <CardTitle className="text-lg leading-snug transition-colors group-hover:text-ring">
-                        {chapter.title}
-                      </CardTitle>
-                      {hasSandbox ? (
-                        <CardDescription className="flex items-center gap-1.5">
-                          <span className="size-1.5 animate-pulse rounded-full bg-success" />
-                          {t("landing.sandbox")}
-                        </CardDescription>
-                      ) : null}
-                    </CardHeader>
-                    <CardContent className="space-y-3 pt-0">
-                      {exerciseStats.total > 0 ? (
-                        <div className="space-y-1.5">
-                          <div className="flex justify-between gap-2 text-xs text-muted-foreground">
-                            <span>{t("exercise.progress")}</span>
-                            <span>
-                              {t("exercise.progressCount", {
-                                passed: exerciseStats.passed,
-                                total: exerciseStats.total,
-                              })}
-                            </span>
-                          </div>
-                          <Progress value={exerciseProgress} className="h-1" />
-                        </div>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-ring transition-all duration-300 group-hover:translate-x-1">
-                        {t("landing.readChapter")}{" "}
-                        <ArrowRight className="size-3.5" />
-                      </span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              );
-            })}
-          </Stagger>
+        <section
+          id="faq"
+          className="border-t border-border scroll-mt-16"
+          aria-labelledby="landing-faq-title"
+        >
+          <div className={`${SECTION} py-20 sm:py-28`}>
+            <h2 id="landing-faq-title" className={HEADING}>
+              {t("landing.faq.title")}
+            </h2>
+            <dl className="mt-10 max-w-3xl space-y-8">
+              {faqItems.map((item) => (
+                <div key={item.question}>
+                  <dt className="text-lg font-semibold text-foreground">
+                    {item.question}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-muted-foreground">
+                    {item.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
-
-        <footer className="mt-24 border-t border-border pt-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            <Trans
-              i18nKey="landing.footer"
-              components={{ em: <em className="text-foreground/80" /> }}
-            />
-          </p>
-        </footer>
       </main>
+
+      <footer className="border-t border-border">
+        <p className={`${SECTION} py-8 text-sm text-muted-foreground`}>
+          <Trans
+            i18nKey="landing.footer"
+            components={{ em: <em className="text-foreground/80" /> }}
+          />
+        </p>
+      </footer>
     </div>
   );
 }

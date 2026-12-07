@@ -66,9 +66,9 @@ export function AppHeader({
               <BookOpen className="size-4.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-semibold tracking-tight truncate">
+              <p className="text-base font-semibold tracking-tight truncate">
                 Programming Bitcoin
-              </h1>
+              </p>
               <p className="text-xs text-muted-foreground font-medium truncate">
                 {t("header.subtitle")}
               </p>

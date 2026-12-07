@@ -28,17 +28,71 @@
     "zh": "中文"
   },
   "landing": {
-    "hero": "Interactive study guide based on Jimmy Song's acclaimed book. Explore all 14 chapters with in-browser runnable Python code, self-assessment quizzes, and key notes.",
+    "hero": "Build Bitcoin from scratch in Python: 14 chapters based on Jimmy Song's book, with code that runs in your browser.",
     "cta": "Start Chapter 1",
     "chaptersTitle": "Book chapters",
-    "chaptersCount": "{{count}} chapters ready to explore",
     "read": "Read",
-    "sandbox": "Includes interactive Python sandboxes",
-    "readChapter": "Read chapter",
     "footer": "Based on <em>Programming Bitcoin: Learn How to Program Bitcoin from Scratch</em> by Jimmy Song.",
     "practiceTitle": "Interactive Practice",
     "practiceDescription": "Work through book exercises with an in-browser Python editor, automatic validation, and runnable examples.",
-    "openPractice": "Open Practice"
+    "openPractice": "Open Practice",
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "what": {
+          "q": "What is this guide?",
+          "a": "An interactive study guide for Jimmy Song's Programming Bitcoin: chapter summaries, in-browser Python, and exercises with automatic checking."
+        },
+        "book": {
+          "q": "Does it replace the book?",
+          "a": "No. It complements the official book with notes, examples, and practice. For the full text and original explanations, use Jimmy Song's Programming Bitcoin."
+        },
+        "python": {
+          "q": "Do I need to install Python?",
+          "a": "Not for most practice: the editor uses Pyodide to run Python 3 in your browser. For exercises marked offline you can use the book's official local environment."
+        },
+        "languages": {
+          "q": "Which languages are supported?",
+          "a": "Summaries and the UI are available in Spanish and English. Switch language from the header; reading and exercise progress is stored in your browser."
+        }
+      }
+    },
+    "resume": "Continue with chapter {{number}}",
+    "exercises": "{{passed}} of {{total}} exercises",
+    "shapes": {
+      "label": "Choose a figure",
+      "coin": "Coin",
+      "curve": "Curve",
+      "merkle": "Merkle",
+      "chain": "Chain"
+    },
+    "mining": {
+      "title": "Mine a block",
+      "description": "Your browser tries one nonce after another with double SHA-256 until the hash starts with three zeros. Each block stores the hash of the one before it. This header is simplified; chapter 9 covers the real one.",
+      "target": "target",
+      "action": "Mine block",
+      "busy": "Mining…",
+      "found": "Block {{height}} mined with nonce {{nonce}}",
+      "error": "Your browser can't compute SHA-256 on this page. Open it over HTTPS to mine."
+    },
+    "phases": {
+      "foundations": {
+        "title": "Cryptography",
+        "description": "The math behind keys and signatures."
+      },
+      "transactions": {
+        "title": "Transactions",
+        "description": "How a bitcoin is locked, signed and spent."
+      },
+      "network": {
+        "title": "Blocks and network",
+        "description": "Proof of work, nodes and light verification."
+      },
+      "beyond": {
+        "title": "Segwit and beyond",
+        "description": "The modern format and where to go next."
+      }
+    }
   },
   "practice": {
     "badge": "Pyodide",

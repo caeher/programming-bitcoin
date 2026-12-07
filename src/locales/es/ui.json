@@ -28,17 +28,71 @@
     "zh": "中文"
   },
   "landing": {
-    "hero": "Guía de estudio interactiva basada en el aclamado libro de Jimmy Song. Explora los 14 capítulos con código Python ejecutable en el navegador, quizzes de autoevaluación y notas clave.",
+    "hero": "Construye Bitcoin desde cero en Python: 14 capítulos basados en el libro de Jimmy Song, con código que se ejecuta en tu navegador.",
     "cta": "Empezar Capítulo 1",
     "chaptersTitle": "Capítulos del libro",
-    "chaptersCount": "{{count}} capítulos listos para explorar",
     "read": "Leído",
-    "sandbox": "Incluye sandboxes Python interactivos",
-    "readChapter": "Leer capítulo",
     "footer": "Basado en <em>Programming Bitcoin: Learn How to Program Bitcoin from Scratch</em> por Jimmy Song.",
     "practiceTitle": "Práctica interactiva",
     "practiceDescription": "Resuelve los ejercicios del libro con un editor Python en el navegador, validación automática y ejemplos ejecutables.",
-    "openPractice": "Abrir práctica"
+    "openPractice": "Abrir práctica",
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": {
+        "what": {
+          "q": "¿Qué es esta guía?",
+          "a": "Es una guía de estudio interactiva sobre el libro Programming Bitcoin de Jimmy Song: resúmenes por capítulo, código Python que puedes ejecutar en el navegador y ejercicios con comprobación automática."
+        },
+        "book": {
+          "q": "¿Sustituye al libro?",
+          "a": "No. Complementa el libro oficial con notas, ejemplos y práctica. Para el contenido completo y las explicaciones originales, usa Programming Bitcoin de Jimmy Song."
+        },
+        "python": {
+          "q": "¿Necesito instalar Python?",
+          "a": "No para la mayoría de la práctica: el editor usa Pyodide y corre Python 3 en tu navegador. Para ejercicios marcados como sin conexión puedes usar el entorno local del repositorio oficial del libro."
+        },
+        "languages": {
+          "q": "¿En qué idiomas está disponible?",
+          "a": "Los resúmenes y la interfaz están en español e inglés. Puedes cambiar de idioma desde el encabezado; el progreso de lectura y ejercicios se guarda en tu navegador."
+        }
+      }
+    },
+    "resume": "Continuar en el capítulo {{number}}",
+    "exercises": "{{passed}} de {{total}} ejercicios",
+    "shapes": {
+      "label": "Elegir figura",
+      "coin": "Moneda",
+      "curve": "Curva",
+      "merkle": "Merkle",
+      "chain": "Cadena"
+    },
+    "mining": {
+      "title": "Mina un bloque",
+      "description": "Tu navegador prueba un nonce tras otro con doble SHA-256 hasta que el hash empieza con tres ceros. Cada bloque guarda el hash del anterior. La cabecera está simplificada; la real se explica en el capítulo 9.",
+      "target": "objetivo",
+      "action": "Minar bloque",
+      "busy": "Minando…",
+      "found": "Bloque {{height}} minado con el nonce {{nonce}}",
+      "error": "Tu navegador no permite calcular SHA-256 en esta página. Ábrela con HTTPS para minar."
+    },
+    "phases": {
+      "foundations": {
+        "title": "Criptografía",
+        "description": "Las matemáticas detrás de las claves y las firmas."
+      },
+      "transactions": {
+        "title": "Transacciones",
+        "description": "Cómo se bloquea, se firma y se gasta un bitcoin."
+      },
+      "network": {
+        "title": "Bloques y red",
+        "description": "Prueba de trabajo, nodos y verificación ligera."
+      },
+      "beyond": {
+        "title": "Segwit y más allá",
+        "description": "El formato moderno y por dónde seguir."
+      }
+    }
   },
   "practice": {
     "badge": "Pyodide",

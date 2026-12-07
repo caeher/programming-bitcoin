@@ -3,18 +3,105 @@
 @import "@caeher/ui/theme.css";
 @source "../node_modules/@caeher/ui/dist";
 @plugin "@tailwindcss/typography";
-/* Landing page: scoped to keep reading and practice views consistent. */
-.landing-hero { position: relative; padding-block: clamp(1rem, 4vw, 4rem); }
-.landing-title-accent { color: var(--color-ring, #d99524); }
-.landing-code { position: relative; transform: rotate(-1deg); }
-.landing-code::before { content: ""; position: absolute; inset: -22px; border: 1px solid color-mix(in srgb, currentColor 10%, transparent); border-radius: 24px; transform: rotate(3deg); pointer-events: none; }
-.landing-facts > span { display: inline-flex; align-items: center; gap: .5rem; }
-.landing-facts > span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--color-ring, #d99524); }
-.landing-chapter > * { border-color: color-mix(in srgb, currentColor 12%, transparent); }
-@media (max-width: 639px) {
-  .landing-code { margin: 1rem .5rem 0; transform: none; font-size: .75rem; }
-  .landing-code::before { inset: -10px; transform: none; }
+
+/* Landing page: scoped to keep reading and practice views consistent. Flat colours only. */
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");
+  font-display: swap;
+}
+.landing-page { --btc: #f7931a; }
+.landing-page :focus-visible { outline: 2px solid var(--btc); outline-offset: 3px; }
+.landing-pixel { font-family: "Geist Pixel", var(--font-mono, monospace); }
+.landing-cta { background: var(--btc); color: #171715; border-radius: 0; }
+.landing-cta:hover { background: #ffab45; }
+.landing-cta[aria-disabled="true"] { cursor: progress; }
+
+/* Hero title with an occasional glitch */
+.landing-title { font-size: clamp(2.5rem, 6.3vw, 5.5rem); line-height: 1; letter-spacing: -0.02em; }
+.landing-glitch { position: relative; display: block; width: fit-content; }
+.landing-glitch::before, .landing-glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none;
+}
+.landing-glitch::before { color: var(--btc); animation: landing-glitch 6s steps(1) infinite; }
+.landing-glitch::after { color: var(--foreground); animation: landing-glitch 6s steps(1) -5.85s infinite reverse; }
+@keyframes landing-glitch {
+  0%, 94%, 100% { opacity: 0; transform: none; }
+  95% { opacity: .9; clip-path: inset(12% 0 60%); transform: translate(-5px, 1px); }
+  96.5% { opacity: .9; clip-path: inset(66% 0 12%); transform: translate(4px, -1px); }
+  98% { opacity: .9; clip-path: inset(38% 0 42%); transform: translate(-3px, 0); }
+}
+
+/* Hero tunnel */
+.landing-tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.landing-tunnel line { stroke: var(--btc); stroke-opacity: .1; }
+.landing-tunnel i {
+  position: absolute; inset: 0; border: 1px solid var(--btc); opacity: 0;
+  animation: landing-tunnel 14s linear infinite;
+}
+@keyframes landing-tunnel {
+  from { inset: 42%; opacity: 0; }
+  15% { opacity: .14; }
+  to { inset: 0; opacity: .2; }
+}
+
+/* Corner marks around the particle figure */
+.landing-reticle::before, .landing-reticle::after {
+  content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none;
+}
+.landing-reticle::before { top: 0; left: 0; border-top: 2px solid var(--btc); border-left: 2px solid var(--btc); }
+.landing-reticle::after { right: 0; bottom: 0; border-right: 2px solid var(--btc); border-bottom: 2px solid var(--btc); }
+.landing-shape {
+  min-height: 44px; border: 1px solid var(--border); background: var(--background);
+  color: var(--muted-foreground); font-size: .875rem; cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.landing-shape:hover { color: var(--foreground); border-color: var(--muted-foreground); }
+.landing-shape[aria-pressed="true"] { color: var(--btc); border-color: var(--btc); }
+
+/* Mined chain */
+.landing-chain { --gap: 2rem; display: grid; gap: var(--gap); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.landing-block {
+  position: relative; min-height: 9.5rem; padding: 1rem; border: 1px solid var(--btc);
+  background: var(--card); animation: landing-block-in .45s cubic-bezier(.16, 1, .3, 1);
+}
+.landing-block--empty { border: 1px dashed var(--border); background: none; animation: none; }
+.landing-block + .landing-block::before {
+  content: ""; position: absolute; right: calc(100% + 1px); top: 50%;
+  width: var(--gap); height: 2px; background: var(--btc);
+  transform-origin: left; animation: landing-link-in .35s .2s ease-out backwards;
+}
+.landing-block + .landing-block--empty::before { background: var(--border); animation: none; }
+@keyframes landing-block-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes landing-link-in { from { transform: scaleX(0); } }
+
+/* Chapters */
+.landing-chapter {
+  display: grid; grid-template-columns: 3.5rem 1fr auto; align-items: center;
+  gap: 1rem; padding: 1.1rem 1rem 1.1rem 0; border-top: 1px solid var(--border);
+  transition: background-color .2s;
+}
+.landing-chapter:hover { background: var(--card); }
+.landing-chapter-number {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; font-size: 1.5rem;
+  border: 1px solid var(--border); background: var(--background);
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.landing-chapter[data-read="true"] .landing-chapter-number { border-color: var(--btc); color: var(--btc); }
+.landing-chapter:hover .landing-chapter-number { background: var(--btc); border-color: var(--btc); color: #171715; }
+.landing-chapter-arrow { transition: transform .2s, color .2s; }
+.landing-chapter:hover .landing-chapter-arrow { transform: translateX(4px); color: var(--btc); }
+
+@media (max-width: 1023px) {
+  .landing-chain { --gap: 1.25rem; grid-template-columns: 1fr; }
+  .landing-block { min-height: 0; }
+  .landing-block--empty { display: none; }
+  .landing-block + .landing-block::before {
+    right: auto; left: 2rem; top: auto; bottom: calc(100% + 1px);
+    width: 2px; height: var(--gap); animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing-page *, .landing-page *::before { animation: none !important; transition: none !important; }
+  .landing-page *, .landing-page *::before, .landing-page *::after { animation: none !important; transition: none !important; }
+  .landing-tunnel i { display: none; }
 }
