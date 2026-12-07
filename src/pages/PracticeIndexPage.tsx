@@ -13,6 +13,13 @@ import { useLocale } from "../context/LocaleContext";
 import { getChapterPracticeStats } from "../lib/practiceProgress";
 import { usePracticeProgress } from "../hooks/use-practice-progress";
 import { practicePath } from "../lib/routes";
+import { DocumentMeta } from "../components/DocumentMeta";
+import {
+  buildAbsoluteUrl,
+  buildLearningResourceJsonLd,
+  buildPracticeAlternates,
+  formatPageTitle,
+} from "../lib/seo";
 import {
   Badge,
   Card,
@@ -42,8 +49,25 @@ export function PracticeIndexPage() {
   const totalProgress =
     totalStats.total > 0 ? (totalStats.passed / totalStats.total) * 100 : 0;
 
+  const practiceRoute = practicePath(locale);
+  const description = t("practice.subtitle");
+  const title = formatPageTitle(t("practice.title"));
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <DocumentMeta
+        locale={locale}
+        title={title}
+        description={description}
+        pathname={practiceRoute}
+        alternates={buildPracticeAlternates()}
+        jsonLd={buildLearningResourceJsonLd({
+          locale,
+          name: title,
+          description,
+          url: buildAbsoluteUrl(practiceRoute),
+        })}
+      />
       <AppHeader />
       <main className="mx-auto max-w-8xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="mb-10 max-w-3xl">

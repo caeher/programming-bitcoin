@@ -22,6 +22,15 @@ import {
   Button,
 } from "@caeher/ui";
 import { cn } from "@/lib/utils";
+import { DocumentMeta } from "@/components/DocumentMeta";
+import { resolveLocalizedPath } from "@/data/content-manifest";
+import {
+  buildAbsoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildLearningResourceJsonLd,
+  buildPracticeChapterAlternates,
+  formatPageTitle,
+} from "@/lib/seo";
 
 const FILTERS: Array<ExerciseKind | "all"> = [
   "all",
@@ -52,8 +61,43 @@ export function PracticeChapterPage() {
     (e) => filter === "all" || e.kind === filter,
   );
 
+  const practiceChapterRoute = practicePath(locale, chapter.folder);
+  const description = t("practice.subtitle");
+  const title = formatPageTitle(
+    `${t("practice.title")}: ${t("chapter.chapterShort")} ${chapter.number} — ${chapter.title}`,
+  );
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <DocumentMeta
+        locale={locale}
+        title={title}
+        description={description}
+        pathname={practiceChapterRoute}
+        alternates={buildPracticeChapterAlternates(
+          locale,
+          chapter.folder,
+          (from, to, folder) => {
+            const resolved = resolveLocalizedPath(from, to, folder);
+            return { chapterSlug: resolved.chapterSlug };
+          },
+        )}
+        jsonLd={[
+          buildLearningResourceJsonLd({
+            locale,
+            name: title,
+            description,
+            url: buildAbsoluteUrl(practiceChapterRoute),
+          }),
+          buildBreadcrumbJsonLd([
+            {
+              name: t("practice.title"),
+              url: buildAbsoluteUrl(practicePath(locale)),
+            },
+            { name: chapter.title },
+          ]),
+        ]}
+      />
       <AppHeader
         breadcrumbs={
           <>

@@ -42,6 +42,17 @@ import {
 } from "../lib/search-index";
 import { useProgressRevision } from "../hooks/useProgressRevision";
 import { cn } from "../lib/utils";
+import { resolveLocalizedPath } from "../data/content-manifest";
+import { DocumentMeta } from "../components/DocumentMeta";
+import {
+  buildAbsoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildChapterAlternates,
+  buildChapterTitle,
+  buildLearningResourceJsonLd,
+  markdownExcerpt,
+} from "../lib/seo";
+import { chapterPath as chapterRoutePath } from "../lib/routes";
 import { LatexText } from "../components/LatexText";
 import {
   Badge,
@@ -283,6 +294,66 @@ function ChapterLayoutInner() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen, navigate, nextNav, prevNav]);
 
+  const documentMeta = useMemo(() => {
+    if (redirectHome || invalidSection || !validChapter) {
+      return null;
+    }
+
+    const pagePath = sectionId
+      ? chapterRoutePath(locale, activeChapter.folder, sectionId)
+      : chapterRoutePath(locale, activeChapter.folder);
+    const title = buildChapterTitle(
+      activeChapter.title,
+      activeSection?.title,
+    );
+    const description = markdownExcerpt(activeContent);
+    const pageUrl = buildAbsoluteUrl(pagePath);
+    const alternates = buildChapterAlternates(
+      locale,
+      activeChapter.folder,
+      sectionId,
+      resolveLocalizedPath,
+    );
+
+    return {
+      title,
+      description,
+      pathname: pagePath,
+      alternates,
+      jsonLd: [
+        buildLearningResourceJsonLd({
+          locale,
+          name: title,
+          description,
+          url: pageUrl,
+        }),
+        buildBreadcrumbJsonLd([
+          {
+            name: t("chapter.home"),
+            url: buildAbsoluteUrl(homePath()),
+          },
+          {
+            name: activeChapter.title,
+            url: buildAbsoluteUrl(chapterRoutePath(locale, activeChapter.folder)),
+          },
+          ...(activeSection ? [{ name: activeSection.title }] : []),
+        ]),
+      ],
+    };
+  }, [
+    activeChapter.folder,
+    activeChapter.title,
+    activeContent,
+    activeSection,
+    homePath,
+    invalidSection,
+    locale,
+    redirectHome,
+    sectionId,
+    t,
+    validChapter,
+  ]);
+
   if (redirectHome) {
     return <Navigate to={homePath()} replace />;
   }
@@ -327,6 +398,16 @@ function ChapterLayoutInner() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {documentMeta ? (
+        <DocumentMeta
+          locale={locale}
+          title={documentMeta.title}
+          description={documentMeta.description}
+          pathname={documentMeta.pathname}
+          alternates={documentMeta.alternates}
+          jsonLd={documentMeta.jsonLd}
+        />
+      ) : null}
       <Progress
         className="fixed top-0 left-0 z-50 h-[3px] w-full rounded-none bg-muted"
         value={scrollPercent}

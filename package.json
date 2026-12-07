@@ -12,7 +12,7 @@
     "generate:manifest": "node scripts/generate-manifest.mjs",
     "generate:exercises": "node scripts/generate-exercises.mjs",
     "bootstrap:en": "node scripts/bootstrap-en-docs.mjs",
-    "build": "node scripts/validate-math.mjs && node scripts/validate-locales.mjs && node scripts/validate-chapters.mjs && node scripts/validate-exercises.mjs && tsc -b && vite build && node scripts/copy-static.mjs",
+    "build": "node scripts/validate-math.mjs && node scripts/validate-locales.mjs && node scripts/validate-chapters.mjs && node scripts/validate-exercises.mjs && tsc -b && vite build && node scripts/generate-seo.mjs && node scripts/copy-static.mjs",
     "normalize:math": "node scripts/normalize-math.mjs",
     "validate:math": "node scripts/validate-math.mjs",
     "validate:locales": "node scripts/validate-locales.mjs",

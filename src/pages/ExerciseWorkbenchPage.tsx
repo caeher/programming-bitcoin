@@ -19,6 +19,11 @@ import {
   BreadcrumbSeparator,
   Button,
 } from "@caeher/ui";
+import { DocumentMeta } from "@/components/DocumentMeta";
+import {
+  formatPageTitle,
+  markdownExcerpt,
+} from "@/lib/seo";
 
 export function ExerciseWorkbenchPage() {
   const { t } = useTranslation();
@@ -51,8 +56,21 @@ export function ExerciseWorkbenchPage() {
       : null;
   const content = getLocalizedExerciseContent(exercise, locale);
 
+  const exercisePathname = practicePath(locale, chapter.folder, exercise.id);
+  const exerciseTitle = formatPageTitle(
+    `${content.title} · ${t("chapter.chapterShort")} ${chapter.number}`,
+  );
+  const exerciseDescription = markdownExcerpt(content.prompt, 160);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <DocumentMeta
+        locale={locale}
+        title={exerciseTitle}
+        description={exerciseDescription}
+        pathname={exercisePathname}
+        noindex
+      />
       <AppHeader
         breadcrumbs={
           <>

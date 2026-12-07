@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { DOCUMENT_TITLES, type Locale } from "../lib/locale";
+import type { Locale } from "../lib/locale";
 import {
   chapterPath,
   homePath,
@@ -48,7 +48,6 @@ export function LocaleProvider({
   useEffect(() => {
     void i18n.changeLanguage(locale);
     document.documentElement.lang = locale;
-    document.title = DOCUMENT_TITLES[locale];
   }, [locale, i18n]);
 
   const setLocale = useCallback(

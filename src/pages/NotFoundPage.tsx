@@ -6,6 +6,8 @@ import { Button } from "@caeher/ui";
 import { homePath } from "../lib/routes";
 import { LocaleProvider } from "../context/LocaleContext";
 import { parseLocale } from "../lib/locale";
+import { DocumentMeta } from "../components/DocumentMeta";
+import { formatPageTitle } from "../lib/seo";
 
 function NotFoundContent({ locale }: { locale: ReturnType<typeof parseLocale> }) {
   const { t } = useTranslation();
@@ -15,6 +17,13 @@ function NotFoundContent({ locale }: { locale: ReturnType<typeof parseLocale> })
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <DocumentMeta
+        locale={locale}
+        title={formatPageTitle(t("notFound.title"))}
+        description={t("notFound.description")}
+        pathname={location.pathname}
+        noindex
+      />
       <div className="pointer-events-none absolute top-[-10%] left-[-10%] h-[50%] w-[50%] rounded-full bg-primary/10 blur-[120px]" />
       <div className="pointer-events-none absolute bottom-[-10%] right-[-10%] h-[50%] w-[50%] rounded-full bg-ring/10 blur-[120px]" />
 

@@ -14,7 +14,7 @@ export default defineConfig({
     environment: "jsdom",
     include: [
       "src/**/*.{test,spec}.{ts,tsx}",
-      "scripts/**/*.{test,spec}.{ts,tsx}",
+      "scripts/**/*.{test,spec}.{ts,tsx,mjs}",
     ],
     setupFiles: ["./src/test/setup.ts"],
     coverage: {
