@@ -33,9 +33,7 @@ import {
   markExercisePassed,
 } from "@/lib/practiceProgress";
 import type { Locale } from "@/lib/locale";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, Badge, Button } from "@caeher/ui";
 
 type ExerciseWorkbenchProps = {
   exercise: Exercise;
@@ -176,7 +174,9 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
             <Badge variant="secondary">{exercise.bookRef}</Badge>
           ) : null}
           {exercise.offline ? (
-            <Badge variant="warning">{t("exercise.offline")}</Badge>
+            <Badge className="border-warning text-warning" variant="outline">
+              {t("exercise.offline")}
+            </Badge>
           ) : null}
         </div>
 
@@ -211,27 +211,26 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
         aria-label={t("exercise.panelEditor")}
         className="lg:pl-6 flex flex-col min-h-[480px]"
       >
-        <div className="flex-1 rounded-xl overflow-hidden border border-stone-800 shadow-xl bg-stone-950 text-stone-100 font-sans flex flex-col">
-          <div className="flex items-center justify-between px-4 py-3 bg-stone-900 border-b border-stone-800 shrink-0">
+        <div className="flex-1 rounded-xl overflow-hidden border border-border shadow-xl bg-surface-editor text-foreground flex flex-col">
+          <div className="flex items-center justify-between px-4 py-3 bg-muted border-b border-border shrink-0">
             <div className="flex items-center gap-2">
-              <div className="size-3 rounded-full bg-rose-500/80" />
-              <div className="size-3 rounded-full bg-amber-500/80" />
-              <div className="size-3 rounded-full bg-emerald-500/80" />
-              <span className="ml-2 text-xs font-mono text-stone-400 select-none">
+              <div className="size-3 rounded-full bg-destructive/80" />
+              <div className="size-3 rounded-full bg-warning/80" />
+              <div className="size-3 rounded-full bg-success/80" />
+              <span className="ml-2 text-xs font-mono text-muted-foreground select-none">
                 {filename}
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <Button
-                className="border-stone-700 bg-stone-800 text-stone-300 hover:bg-stone-700 hover:text-white"
                 onClick={handleCopy}
                 size="sm"
                 type="button"
                 variant="outline"
               >
                 {copied ? (
-                  <Check className="size-3.5 text-emerald-400" />
+                  <Check className="size-3.5 text-success" />
                 ) : (
                   <Copy className="size-3.5" />
                 )}
@@ -241,18 +240,16 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
                 <>
                   {isRunning ? (
                     <Button
-                      className="border-red-800 bg-red-950/80 text-red-200 hover:bg-red-900"
                       onClick={handleCancel}
                       size="sm"
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                     >
                       <Square className="size-3.5 fill-current" />
                       <span>{t("code.stop")}</span>
                     </Button>
                   ) : (
                     <Button
-                      className="border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
                       disabled={pyodideLoading}
                       onClick={handleRun}
                       size="sm"
@@ -272,7 +269,6 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
                   )}
                   {hasRun ? (
                     <Button
-                      className="border-stone-700 bg-stone-800 text-stone-300 hover:bg-stone-700"
                       onClick={handleReset}
                       size="sm"
                       type="button"
@@ -288,10 +284,7 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
           </div>
 
           {pyodideLoading && !pyodideReady && !exercise.offline ? (
-            <Alert
-              className="rounded-none border-x-0 border-t-0 border-b-stone-800 bg-amber-950/40 text-amber-300"
-              variant="warning"
-            >
+            <Alert className="rounded-none border-x-0 border-t-0" variant="warning">
               <Loader2 className="size-3.5 animate-spin" />
               <AlertDescription>
                 {pyodide.statusMessage || t("code.preparing")}
@@ -322,9 +315,8 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
               }
             />
           ) : exercise.solution ? (
-            <div className="border-t border-stone-800 p-4">
+            <div className="border-t border-border p-4">
               <Button
-                className="border-stone-700 bg-stone-800 text-stone-300"
                 onClick={() => setShowSolution(!showSolution)}
                 size="sm"
                 type="button"
@@ -338,7 +330,7 @@ export function ExerciseWorkbench({ exercise, locale }: ExerciseWorkbenchProps) 
                 <span>{t("exercise.showSolution")}</span>
               </Button>
               {showSolution ? (
-                <pre className="mt-3 p-3 rounded-lg bg-stone-900 text-xs text-stone-300 overflow-x-auto">
+                <pre className="mt-3 p-3 rounded-lg bg-muted text-xs text-foreground overflow-x-auto">
                   {exercise.solution}
                 </pre>
               ) : null}

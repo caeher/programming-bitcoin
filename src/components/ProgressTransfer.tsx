@@ -1,17 +1,16 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogPanel,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@caeher/ui";
 import {
   ProgressBackupError,
   MAX_PROGRESS_BACKUP_BYTES,
@@ -74,24 +73,23 @@ export function ProgressTransfer() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button
-            size="icon"
-            variant="outline"
-            title={t("header.progressBackup")}
-            aria-label={t("header.progressBackup")}
-          />
-        }
-      >
-        <Download className="size-4" aria-hidden="true" />
+      <DialogTrigger asChild>
+        <Button
+          size="icon"
+          variant="outline"
+          title={t("header.progressBackup")}
+          aria-label={t("header.progressBackup")}
+          type="button"
+        >
+          <Download className="size-4" aria-hidden="true" />
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("progressBackup.title")}</DialogTitle>
           <DialogDescription>{t("progressBackup.description")}</DialogDescription>
         </DialogHeader>
-        <DialogPanel>
+        <div className="space-y-4 px-1">
           <p className="text-sm text-muted-foreground">
             {t("progressBackup.mergeDescription")}
           </p>
@@ -105,22 +103,19 @@ export function ProgressTransfer() {
           />
           {status ? (
             <p
-              className={`mt-4 text-sm ${status.kind === "error" ? "text-destructive" : "text-success"}`}
+              className={`text-sm ${status.kind === "error" ? "text-destructive" : "text-success"}`}
               role={status.kind === "error" ? "alert" : "status"}
             >
               {status.message}
             </p>
           ) : null}
-        </DialogPanel>
+        </div>
         <DialogFooter>
           <Button onClick={handleExport} type="button" variant="outline">
             <Download className="size-4" aria-hidden="true" />
             {t("progressBackup.export")}
           </Button>
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            type="button"
-          >
+          <Button onClick={() => fileInputRef.current?.click()} type="button">
             <Upload className="size-4" aria-hidden="true" />
             {t("progressBackup.import")}
           </Button>

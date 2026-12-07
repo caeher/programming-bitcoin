@@ -1,9 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import {
   Collapsible as CollapsibleRoot,
-  CollapsiblePanel,
+  CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@caeher/ui";
 import { cn } from "../lib/utils";
 
 export function Collapsible({
@@ -23,13 +23,13 @@ export function Collapsible({
         )}
       >
         <span>{title}</span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
       </CollapsibleTrigger>
-      <CollapsiblePanel>
-        <div className="px-4 pb-4 pt-1 text-sm leading-relaxed text-muted-foreground border-t border-border prose prose-stone dark:prose-invert prose-sm max-w-none">
+      <CollapsibleContent>
+        <div className="px-4 pb-4 pt-1 text-sm leading-relaxed text-muted-foreground border-t border-border prose dark:prose-invert prose-sm max-w-none">
           {children}
         </div>
-      </CollapsiblePanel>
+      </CollapsibleContent>
     </CollapsibleRoot>
   );
 }

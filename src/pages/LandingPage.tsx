@@ -10,16 +10,21 @@ import { getReadChapters } from "../lib/readProgress";
 import { getChapterPracticeStats } from "../lib/practiceProgress";
 import { useProgressRevision } from "../hooks/useProgressRevision";
 import { usePracticeProgress } from "../hooks/use-practice-progress";
-import { Badge } from "@/components/ui/badge";
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { GradientButton } from "@/components/ui/gradient-button";
-import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
+  CodeWindow,
+  Eyebrow,
+  Progress,
+  Reveal,
+  SectionHeading,
+  Stagger,
+} from "@caeher/ui";
 
 function preloadPyodide() {
   import("../lib/pyodide").then((m) => m.initPyodide()).catch(() => {});
@@ -35,70 +40,96 @@ export function LandingPage() {
   const firstChapter = chapters[0];
 
   return (
-    <div className="app-shell min-h-screen relative overflow-hidden bg-background text-foreground transition-colors duration-300">
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="landing-page min-h-screen relative overflow-hidden bg-background text-foreground">
+      <div className="pointer-events-none absolute top-[-10%] left-[-10%] h-[50%] w-[50%] rounded-full bg-primary/10 blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-ring/10 blur-[120px]" />
 
       <AppHeader />
 
-      <main className="relative z-10 mx-auto max-w-8xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <section className="max-w-3xl mx-auto text-center mb-20">
-          <h2 className="mt-6 text-5xl sm:text-6xl font-extrabold tracking-tight pb-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 bg-clip-text text-transparent">
-            Programming Bitcoin
-          </h2>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            {t("landing.hero")}
-          </p>
-          <div className="mt-10 flex items-center justify-center">
-            {firstChapter ? (
-              <GradientButton render={<Link to={chapterPath(firstChapter.folder)} />}>
-                {t("landing.cta")}
-                <ArrowRight className="size-4" />
-              </GradientButton>
-            ) : null}
-          </div>
-        </section>
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
+        <div className="landing-hero mx-auto mb-16 grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
+          <Reveal className="text-center lg:text-left">
+            <Eyebrow dot className="justify-center lg:justify-start">
+              {t("header.subtitle")}
+            </Eyebrow>
+            <h1 className="mt-5 text-5xl font-extrabold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">
+              Programming<br /><span className="landing-title-accent">Bitcoin.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl lg:mx-0">
+              {t("landing.hero")}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              {firstChapter ? (
+                <Button asChild size="lg">
+                  <Link to={chapterPath(firstChapter.folder)}>
+                    {t("landing.cta")}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild size="lg" variant="outline">
+                <a href="#chapters">{t("landing.chaptersTitle")} <ArrowRight className="size-4" /></a>
+              </Button>
+            </div>
+            <div className="landing-facts mt-8 flex flex-wrap justify-center gap-4 text-xs text-muted-foreground lg:justify-start">
+              <span>{t("landing.chaptersCount", { count: chapters.length })}</span>
+              <span>Python 3</span>
+              <span>{t("landing.sandbox")}</span>
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade" delay={120} className="landing-code min-w-0">
+            <CodeWindow
+              title="notebook.py"
+              files={["notebook.py", "ecc.py"]}
+              lines={[
+                "# Programming Bitcoin",
+                "from ecc import PrivateKey",
+                "",
+                "secret = b'hello bitcoin'",
+                "pk = PrivateKey(int.from_bytes(secret, 'big'))",
+                "print(pk.point.sec())",
+              ]}
+              statusLeft="Python 3"
+              statusRight={t("landing.sandbox")}
+              caret
+            />
+          </Reveal>
+        </div>
 
         <section className="mb-16">
-          <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-card/90 to-primary/5">
-            <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 p-6 sm:p-8">
-              <div className="space-y-2 max-w-2xl">
-                <div className="flex items-center gap-2 text-primary">
+          <Card className="overflow-hidden border-ring/30 bg-gradient-to-br from-card to-accent/30">
+            <CardContent className="flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+              <div className="max-w-2xl space-y-2">
+                <div className="flex items-center gap-2 text-ring">
                   <Code2 className="size-5" />
-                  <span className="text-sm font-semibold uppercase tracking-wide">
-                    {t("practice.badge")}
-                  </span>
+                  <Badge variant="gold">{t("practice.badge")}</Badge>
                 </div>
                 <h3 className="text-2xl font-bold tracking-tight">
                   {t("landing.practiceTitle")}
                 </h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="leading-relaxed text-muted-foreground">
                   {t("landing.practiceDescription")}
                 </p>
               </div>
-              <GradientButton
-                render={<Link to={practicePath()} onMouseEnter={preloadPyodide} />}
-              >
-                {t("landing.openPractice")}
-                <ArrowRight className="size-4" />
-              </GradientButton>
+              <Button asChild size="lg">
+                <Link to={practicePath()} onMouseEnter={preloadPyodide}>
+                  {t("landing.openPractice")}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </section>
 
-        <section>
-          <div className="flex items-end justify-between gap-4 mb-8">
-            <div>
-              <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                {t("landing.chaptersTitle")}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("landing.chaptersCount", { count: chapters.length })}
-              </p>
-            </div>
-          </div>
+        <section id="chapters" className="scroll-mt-24">
+          <SectionHeading
+            className="mb-8"
+            eyebrow={t("landing.chaptersCount", { count: chapters.length })}
+            title={t("landing.chaptersTitle")}
+          />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" step={60}>
             {chapters.map((chapter) => {
               const isRead = readChapters.has(String(chapter.number));
               const hasSandbox = SANDBOX_CHAPTER_NUMBERS.has(chapter.number);
@@ -106,70 +137,74 @@ export function LandingPage() {
                 getChapterExerciseIds(chapter.number),
                 practiceProgress,
               );
-              const exerciseProgress = exerciseStats.total > 0
-                ? (exerciseStats.passed / exerciseStats.total) * 100
-                : 0;
+              const exerciseProgress =
+                exerciseStats.total > 0
+                  ? (exerciseStats.passed / exerciseStats.total) * 100
+                  : 0;
 
               return (
-                <Card
+                <Link
                   key={chapter.id}
-                  className="group relative backdrop-blur-sm bg-card/70 transition-all duration-300 ease-out hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1"
-                  render={<Link to={chapterPath(chapter.folder)} onMouseEnter={hasSandbox ? preloadPyodide : undefined} />}
+                  to={chapterPath(chapter.folder)}
+                  onMouseEnter={hasSandbox ? preloadPyodide : undefined}
+                  className="landing-chapter group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
-                  <CardHeader className="gap-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-sm font-bold shadow-md shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
-                        {chapter.number}
-                      </span>
-                      {isRead ? (
-                        <Badge variant="success" className="gap-1 uppercase tracking-wider">
-                          <CheckCircle2 className="size-3" />
-                          {t("landing.read")}
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <CardTitle className="text-lg leading-snug group-hover:text-primary transition-colors">
-                      {chapter.title}
-                    </CardTitle>
-                    {hasSandbox ? (
-                      <CardDescription className="flex items-center gap-1.5">
-                        <span className="size-1.5 rounded-full bg-success animate-pulse" />
-                        {t("landing.sandbox")}
-                      </CardDescription>
-                    ) : null}
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0">
-                    {exerciseStats.total > 0 ? (
-                      <div className="space-y-1.5">
-                        <div className="flex justify-between gap-2 text-xs text-muted-foreground">
-                          <span>{t("exercise.progress")}</span>
-                          <span>
-                            {t("exercise.progressCount", {
-                              passed: exerciseStats.passed,
-                              total: exerciseStats.total,
-                            })}
-                          </span>
-                        </div>
-                        <Progress value={exerciseProgress} className="gap-0">
-                          <ProgressTrack className="h-1">
-                            <ProgressIndicator />
-                          </ProgressTrack>
-                        </Progress>
+                  <Card className="h-full bg-card/80 backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-ring/40 hover:shadow-lg">
+                    <CardHeader className="gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105">
+                          {chapter.number}
+                        </span>
+                        {isRead ? (
+                          <Badge variant="gold" className="gap-1 uppercase tracking-wider">
+                            <CheckCircle2 className="size-3" />
+                            {t("landing.read")}
+                          </Badge>
+                        ) : null}
                       </div>
-                    ) : null}
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
-                      {t("landing.readChapter")} <ArrowRight className="size-3.5" />
-                    </span>
-                  </CardContent>
-                </Card>
+                      <CardTitle className="text-lg leading-snug transition-colors group-hover:text-ring">
+                        {chapter.title}
+                      </CardTitle>
+                      {hasSandbox ? (
+                        <CardDescription className="flex items-center gap-1.5">
+                          <span className="size-1.5 animate-pulse rounded-full bg-success" />
+                          {t("landing.sandbox")}
+                        </CardDescription>
+                      ) : null}
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-0">
+                      {exerciseStats.total > 0 ? (
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                            <span>{t("exercise.progress")}</span>
+                            <span>
+                              {t("exercise.progressCount", {
+                                passed: exerciseStats.passed,
+                                total: exerciseStats.total,
+                              })}
+                            </span>
+                          </div>
+                          <Progress value={exerciseProgress} className="h-1" />
+                        </div>
+                      ) : null}
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-ring transition-all duration-300 group-hover:translate-x-1">
+                        {t("landing.readChapter")}{" "}
+                        <ArrowRight className="size-3.5" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
               );
             })}
-          </div>
+          </Stagger>
         </section>
 
-        <footer className="mt-24 pt-8 border-t border-border text-center">
+        <footer className="mt-24 border-t border-border pt-8 text-center">
           <p className="text-sm text-muted-foreground">
-            <Trans i18nKey="landing.footer" components={{ em: <em className="text-foreground/80" /> }} />
+            <Trans
+              i18nKey="landing.footer"
+              components={{ em: <em className="text-foreground/80" /> }}
+            />
           </p>
         </footer>
       </main>

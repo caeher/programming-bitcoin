@@ -4,7 +4,7 @@ import { type Section } from "../data/chapters";
 import { useLocale } from "../context/LocaleContext";
 import { chapterPath } from "../lib/routes";
 import { LatexText } from "./LatexText";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@caeher/ui";
 import { cn } from "@/lib/utils";
 
 export function TableOfContents({

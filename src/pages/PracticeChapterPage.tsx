@@ -13,14 +13,14 @@ import { findChapterByFolder } from "../data/content-manifest";
 import { useLocale } from "../context/LocaleContext";
 import { usePracticeProgress } from "../hooks/use-practice-progress";
 import { practicePath } from "../lib/routes";
-import { Badge } from "@/components/ui/badge";
 import {
+  Badge,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
+  Button,
+} from "@caeher/ui";
 import { cn } from "@/lib/utils";
 
 const FILTERS: Array<ExerciseKind | "all"> = [
@@ -53,13 +53,13 @@ export function PracticeChapterPage() {
   );
 
   return (
-    <div className="app-shell min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <AppHeader
         breadcrumbs={
           <>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to={practicePath(locale)} />}>
-                {t("practice.title")}
+              <BreadcrumbLink asChild>
+                <Link to={practicePath(locale)}>{t("practice.title")}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -72,22 +72,19 @@ export function PracticeChapterPage() {
         }
       />
 
-      <main className="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <Button
-          className="mb-6"
-          render={<Link to={practicePath(locale)} />}
-          size="sm"
-          variant="ghost"
-        >
-          <ArrowLeft className="size-4" />
-          {t("practice.backToIndex")}
+      <main className="mx-auto max-w-8xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <Button asChild className="mb-6" size="sm" variant="ghost">
+          <Link to={practicePath(locale)}>
+            <ArrowLeft className="size-4" />
+            {t("practice.backToIndex")}
+          </Link>
         </Button>
 
         <div className="mb-8">
           <Badge variant="secondary" className="mb-2">
             {t("chapter.chapterShort")} {chapter.number}
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {chapter.title}
           </h1>
           <p className="mt-2 text-muted-foreground">
@@ -95,7 +92,7 @@ export function PracticeChapterPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="mb-6 flex flex-wrap gap-2">
           {FILTERS.map((kind) => (
             <Button
               key={kind}
@@ -104,14 +101,16 @@ export function PracticeChapterPage() {
               type="button"
               variant={filter === kind ? "default" : "outline"}
             >
-              {t(`practice.filter${kind === "all" ? "All" : kind.charAt(0).toUpperCase() + kind.slice(1)}`)}
+              {t(
+                `practice.filter${kind === "all" ? "All" : kind.charAt(0).toUpperCase() + kind.slice(1)}`,
+              )}
             </Button>
           ))}
         </div>
 
         <div className="space-y-2">
           {exercises.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center">
+            <p className="py-8 text-center text-muted-foreground">
               {t("practice.noExercises")}
             </p>
           ) : (
@@ -123,31 +122,34 @@ export function PracticeChapterPage() {
                   key={exercise.id}
                   to={practicePath(locale, chapter.folder, exercise.id)}
                   className={cn(
-                    "flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40 transition-colors group",
+                    "group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-ring/40",
                   )}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
                       <Badge variant="outline" className="text-[10px] uppercase">
                         {exercise.kind}
                       </Badge>
                       {exercise.offline ? (
-                        <Badge variant="warning" className="text-[10px]">
+                        <Badge
+                          variant="outline"
+                          className="border-warning text-[10px] text-warning"
+                        >
                           {t("exercise.offline")}
                         </Badge>
                       ) : null}
                       {status === "passed" ? (
-                        <CheckCircle2 className="size-4 text-emerald-500" />
+                        <CheckCircle2 className="size-4 text-success" />
                       ) : null}
                     </div>
-                    <p className="font-medium truncate">{content.title}</p>
+                    <p className="truncate font-medium">{content.title}</p>
                     {exercise.bookRef ? (
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="truncate text-xs text-muted-foreground">
                         {exercise.bookRef}
                       </p>
                     ) : null}
                   </div>
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-ring" />
                 </Link>
               );
             })

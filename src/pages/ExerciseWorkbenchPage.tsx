@@ -17,8 +17,8 @@ import {
   BreadcrumbLink,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
+  Button,
+} from "@caeher/ui";
 
 export function ExerciseWorkbenchPage() {
   const { t } = useTranslation();
@@ -32,7 +32,13 @@ export function ExerciseWorkbenchPage() {
   const chapter = chapters.find((c) => c.number === chapterMeta?.number);
   const exercise = exerciseId ? getExerciseById(exerciseId) : undefined;
 
-  if (!chapterSlug || !chapterMeta || !chapter || !exercise || exercise.chapter !== chapter.number) {
+  if (
+    !chapterSlug ||
+    !chapterMeta ||
+    !chapter ||
+    !exercise ||
+    exercise.chapter !== chapter.number
+  ) {
     return <Navigate to={practicePath(locale)} replace />;
   }
 
@@ -46,21 +52,21 @@ export function ExerciseWorkbenchPage() {
   const content = getLocalizedExerciseContent(exercise, locale);
 
   return (
-    <div className="app-shell min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <AppHeader
         breadcrumbs={
           <>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to={practicePath(locale)} />}>
-                {t("practice.title")}
+              <BreadcrumbLink asChild>
+                <Link to={practicePath(locale)}>{t("practice.title")}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink
-                render={<Link to={practicePath(locale, chapter.folder)} />}
-              >
-                {t("chapter.chapterShort")} {chapter.number}
+              <BreadcrumbLink asChild>
+                <Link to={practicePath(locale, chapter.folder)}>
+                  {t("chapter.chapterShort")} {chapter.number}
+                </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -73,44 +79,34 @@ export function ExerciseWorkbenchPage() {
         }
       />
 
-      <main className="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <Button
-            render={<Link to={practicePath(locale, chapter.folder)} />}
-            size="sm"
-            variant="ghost"
-          >
-            <ArrowLeft className="size-4" />
-            {t("practice.backToChapter")}
+      <main className="mx-auto max-w-8xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Button asChild size="sm" variant="ghost">
+            <Link to={practicePath(locale, chapter.folder)}>
+              <ArrowLeft className="size-4" />
+              {t("practice.backToChapter")}
+            </Link>
           </Button>
 
           <div className="flex items-center gap-2">
             {prevExercise ? (
-              <Button
-                render={
-                  <Link
-                    to={practicePath(locale, chapter.folder, prevExercise.id)}
-                  />
-                }
-                size="sm"
-                variant="outline"
-              >
-                <ChevronLeft className="size-4" />
-                {t("practice.prevExercise")}
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  to={practicePath(locale, chapter.folder, prevExercise.id)}
+                >
+                  <ChevronLeft className="size-4" />
+                  {t("practice.prevExercise")}
+                </Link>
               </Button>
             ) : null}
             {nextExercise ? (
-              <Button
-                render={
-                  <Link
-                    to={practicePath(locale, chapter.folder, nextExercise.id)}
-                  />
-                }
-                size="sm"
-                variant="outline"
-              >
-                {t("practice.nextExercise")}
-                <ChevronRight className="size-4" />
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  to={practicePath(locale, chapter.folder, nextExercise.id)}
+                >
+                  {t("practice.nextExercise")}
+                  <ChevronRight className="size-4" />
+                </Link>
               </Button>
             ) : null}
           </div>

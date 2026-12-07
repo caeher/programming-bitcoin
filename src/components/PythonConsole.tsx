@@ -1,6 +1,6 @@
 import { Terminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@caeher/ui";
 
 type PythonConsoleProps = {
   filename?: string;
@@ -29,22 +29,22 @@ export function PythonConsole({
     passed !== null ? (
       <Badge
         className="uppercase tracking-wider"
-        variant={passed ? "success" : "warning"}
+        variant={passed ? "gold" : "outline"}
       >
         {passed ? t("exercise.pass") : t("exercise.fail")}
       </Badge>
     ) : matchExpected !== null ? (
       <Badge
         className="uppercase tracking-wider"
-        variant={matchExpected ? "success" : "warning"}
+        variant={matchExpected ? "gold" : "outline"}
       >
         {matchExpected ? t("code.match") : t("code.mismatch")}
       </Badge>
     ) : null;
 
   return (
-    <div className="border-t border-stone-800 bg-stone-900/60 backdrop-blur-sm">
-      <div className="flex items-center justify-between px-4 py-2 bg-stone-900/90 text-xs font-mono text-stone-400 border-b border-stone-800">
+    <div className="border-t border-border bg-muted/60 backdrop-blur-sm">
+      <div className="flex items-center justify-between px-4 py-2 bg-muted/90 text-xs font-mono text-muted-foreground border-b border-border">
         <div className="flex items-center gap-1.5">
           <Terminal className="size-3.5" />
           <span>{t("code.console")}</span>
@@ -52,38 +52,38 @@ export function PythonConsole({
         {statusBadge}
       </div>
 
-      <div className="p-4 min-h-[72px] font-mono text-xs text-stone-300 leading-relaxed">
+      <div className="p-4 min-h-[72px] font-mono text-xs text-foreground leading-relaxed">
         {isRunning ? (
-          <div className="flex items-center gap-2 text-stone-400">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <span className="size-2 rounded-full bg-primary animate-ping" />
             <span>{t("code.runningScript")}</span>
           </div>
         ) : hasRun ? (
           <div className="space-y-1">
-            <div className="text-stone-500">$ python {filename}</div>
+            <div className="text-text-soft">$ python {filename}</div>
             {error ? (
-              <pre className="text-red-400 whitespace-pre-wrap font-semibold">{error}</pre>
+              <pre className="text-destructive whitespace-pre-wrap font-semibold">{error}</pre>
             ) : (
               <>
                 {stdout ? (
-                  <pre className="text-emerald-400 whitespace-pre-wrap font-semibold">{stdout.trim()}</pre>
+                  <pre className="text-success whitespace-pre-wrap font-semibold">{stdout.trim()}</pre>
                 ) : null}
                 {stderr ? (
-                  <pre className="text-amber-400 whitespace-pre-wrap">{stderr.trim()}</pre>
+                  <pre className="text-warning whitespace-pre-wrap">{stderr.trim()}</pre>
                 ) : null}
                 {!stdout && !stderr && !error ? (
-                  <pre className="text-stone-500 italic">{t("code.noOutput")}</pre>
+                  <pre className="text-text-soft italic">{t("code.noOutput")}</pre>
                 ) : null}
               </>
             )}
             {!error ? (
-              <div className="text-[10px] text-stone-500 mt-2 border-t border-stone-800/40 pt-1">
+              <div className="text-[10px] text-text-soft mt-2 border-t border-border/40 pt-1">
                 {t("code.exitCode")}
               </div>
             ) : null}
           </div>
         ) : (
-          <div className="text-stone-500 italic">{t("code.clickRun")}</div>
+          <div className="text-text-soft italic">{t("code.clickRun")}</div>
         )}
       </div>
     </div>

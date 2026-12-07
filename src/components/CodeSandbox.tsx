@@ -17,13 +17,14 @@ import {
   isPyodideExecutionCancelledError,
   outputsMatch,
 } from "@/lib/pyodide";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
+  Alert,
+  AlertDescription,
+  Button,
   Tooltip,
-  TooltipPopup,
+  TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@caeher/ui";
 
 interface CodeSandboxProps {
   code: string;
@@ -117,20 +118,19 @@ export function CodeSandbox({
       : null;
 
   return (
-    <div className="relative my-8 rounded-xl overflow-hidden border border-stone-800 shadow-xl bg-stone-950 text-stone-100 font-sans not-prose">
-      <div className="flex items-center justify-between px-4 py-3 bg-stone-900 border-b border-stone-800">
+    <div className="relative my-8 rounded-xl overflow-hidden border border-border shadow-xl bg-surface-editor text-foreground not-prose">
+      <div className="flex items-center justify-between px-4 py-3 bg-muted border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="size-3 rounded-full bg-rose-500/80" />
-          <div className="size-3 rounded-full bg-amber-500/80" />
-          <div className="size-3 rounded-full bg-emerald-500/80" />
-          <span className="ml-2 text-xs font-mono text-stone-400 select-none">
+          <div className="size-3 rounded-full bg-destructive/80" />
+          <div className="size-3 rounded-full bg-warning/80" />
+          <div className="size-3 rounded-full bg-success/80" />
+          <span className="ml-2 text-xs font-mono text-muted-foreground select-none">
             {filename}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
-            className="border-stone-700 bg-stone-800 text-stone-300 hover:bg-stone-700 hover:text-white"
             onClick={() => setIsEditing(!isEditing)}
             size="sm"
             type="button"
@@ -150,46 +150,41 @@ export function CodeSandbox({
           </Button>
 
           <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  className="border-stone-700 bg-stone-800 text-stone-300 hover:bg-stone-700 hover:text-white"
-                  onClick={handleCopy}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                />
-              }
-            >
-              {copied ? (
-                <>
-                  <Check className="size-3.5 text-emerald-400" />
-                  <span>{t("code.copied")}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5" />
-                  <span>{t("code.copyShort")}</span>
-                </>
-              )}
+            <TooltipTrigger asChild>
+              <Button
+                onClick={handleCopy}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {copied ? (
+                  <>
+                    <Check className="size-3.5 text-success" />
+                    <span>{t("code.copied")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" />
+                    <span>{t("code.copyShort")}</span>
+                  </>
+                )}
+              </Button>
             </TooltipTrigger>
-            <TooltipPopup>{t("code.copy")}</TooltipPopup>
+            <TooltipContent>{t("code.copy")}</TooltipContent>
           </Tooltip>
 
           {isRunning ? (
             <Button
-              className="border-red-800 bg-red-950/80 text-red-200 hover:bg-red-900"
               onClick={handleCancel}
               size="sm"
               type="button"
-              variant="outline"
+              variant="destructive"
             >
               <Square className="size-3.5 fill-current" />
               <span>{t("code.stop")}</span>
             </Button>
           ) : !hasRun ? (
             <Button
-              className="border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
               disabled={pyodideLoading}
               onClick={handleRun}
               size="sm"
@@ -210,7 +205,6 @@ export function CodeSandbox({
             </Button>
           ) : (
             <Button
-              className="border-stone-700 bg-stone-800 text-stone-300 hover:bg-stone-700"
               onClick={handleReset}
               size="sm"
               type="button"
@@ -224,10 +218,7 @@ export function CodeSandbox({
       </div>
 
       {pyodideLoading && !pyodideReady ? (
-        <Alert
-          className="rounded-none border-x-0 border-t-0 border-b-stone-800 bg-amber-950/40 text-amber-300"
-          variant="warning"
-        >
+        <Alert className="rounded-none border-x-0 border-t-0" variant="warning">
           <Loader2 className="size-3.5 animate-spin" />
           <AlertDescription>
             {pyodide?.statusMessage || t("code.preparing")}

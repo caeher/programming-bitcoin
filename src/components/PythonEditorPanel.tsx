@@ -42,7 +42,7 @@ export function PythonEditorPanel({
   const [isLoading, setIsLoading] = useState(true);
 
   return (
-    <div className="h-full w-full bg-stone-950 pt-2 pb-1" style={{ minHeight: height }}>
+    <div className="h-full w-full bg-surface-editor pt-2 pb-1" style={{ minHeight: height }}>
       <Editor
         height={height}
         defaultLanguage="python"
@@ -70,7 +70,7 @@ export function PythonEditorPanel({
           renderLineHighlight: !isEditing ? "none" : "line",
         }}
         loading={
-          <div className="flex items-center justify-center h-full text-stone-400 font-mono text-xs gap-2">
+          <div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs gap-2">
             <Loader2 className="size-4 animate-spin" />
             <span>Loading Editor...</span>
           </div>

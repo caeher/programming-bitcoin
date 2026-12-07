@@ -131,7 +131,7 @@ const markdownComponents: Components = {
     if (isInline) {
       return (
         <code
-          className="rounded bg-stone-200 dark:bg-stone-800 px-1.5 py-0.5 text-sm font-semibold text-stone-900 dark:text-stone-100"
+          className="rounded bg-muted px-1.5 py-0.5 text-sm font-semibold text-foreground"
           {...props}
         >
           {children}
@@ -180,7 +180,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   return (
     <ErrorBoundary fallback={<MarkdownErrorFallback />}>
-      <div className="prose prose-stone dark:prose-invert max-w-none prose-pre:bg-transparent prose-pre:p-0 prose-code:before:content-none prose-code:after:content-none prose-headings:scroll-mt-24">
+      <div className="prose dark:prose-invert max-w-none prose-pre:bg-transparent prose-pre:p-0 prose-code:before:content-none prose-code:after:content-none prose-headings:scroll-mt-24">
         <ReactMarkdown
           remarkPlugins={[remarkMath, remarkDirective, remarkDirectiveComponents]}
           rehypePlugins={[rehypeKatex]}

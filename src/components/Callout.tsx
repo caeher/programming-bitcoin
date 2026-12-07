@@ -5,7 +5,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@/components/ui/alert";
+} from "@caeher/ui";
 import { cn } from "../lib/utils";
 import { LatexText } from "./LatexText";
 
@@ -16,7 +16,7 @@ const variantConfig: Record<
   {
     labelKey: `callout.${CalloutVariant}`;
     icon: typeof Info;
-    alertVariant: "default" | "warning" | "success" | "error";
+    alertVariant: "default" | "warning" | "success" | "destructive" | "info";
   }
 > = {
   important: {
@@ -32,7 +32,7 @@ const variantConfig: Record<
   warning: {
     labelKey: "callout.warning",
     icon: TriangleAlert,
-    alertVariant: "error",
+    alertVariant: "destructive",
   },
   note: {
     labelKey: "callout.note",

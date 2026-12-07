@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./i18n";
 import { App } from "./App";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@caeher/ui";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./styles.css";
 import "katex/dist/katex.min.css";

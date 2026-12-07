@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { LOCALES, LOCALE_LABELS, type Locale } from "../lib/locale";
 import { useLocale } from "../context/LocaleContext";
-import { Button } from "@/components/ui/button";
+import { Button } from "@caeher/ui";
 import { cn } from "../lib/utils";
 
 export function LanguageSwitcher() {

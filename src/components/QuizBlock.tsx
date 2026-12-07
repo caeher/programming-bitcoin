@@ -1,17 +1,18 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+  Progress,
+} from "@caeher/ui";
 import { cn } from "../lib/utils";
 
 export type Question = {
@@ -120,7 +121,7 @@ export function QuizBlock({ questions }: { questions: Question[] }) {
                 {hasAnswered ? (
                   <Alert
                     className="mt-3"
-                    variant={isCorrect ? "success" : "error"}
+                    variant={isCorrect ? "success" : "destructive"}
                   >
                     <AlertDescription className="text-sm leading-6 text-foreground">
                       {question.explanation}

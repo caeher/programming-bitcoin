@@ -43,33 +43,25 @@ import {
 import { useProgressRevision } from "../hooks/useProgressRevision";
 import { cn } from "../lib/utils";
 import { LatexText } from "../components/LatexText";
-import { Badge } from "@/components/ui/badge";
 import {
+  Badge,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
-import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
-import {
+  Kbd,
   Progress,
-  ProgressIndicator,
-  ProgressTrack,
-} from "@/components/ui/progress";
-import { ScrollArea } from "@/components/ui/scroll-area";
+  ScrollArea,
+} from "@caeher/ui";
 
 const LazyPyodideProvider = lazy(() =>
   import("../components/PyodideProvider").then((m) => ({
@@ -303,21 +295,22 @@ function ChapterLayoutInner() {
     <>
       <BreadcrumbItem>
         <BreadcrumbLink
-          render={<Link to={homePath()} />}
+          asChild
           className="inline-flex items-center gap-1 hover:text-primary"
         >
-          <Home className="size-3" />
-          {t("chapter.home")}
+          <Link to={homePath()}>
+            <Home className="size-3" />
+            {t("chapter.home")}
+          </Link>
         </BreadcrumbLink>
       </BreadcrumbItem>
       <BreadcrumbSeparator>/</BreadcrumbSeparator>
       <BreadcrumbItem>
         {activeSection ? (
-          <BreadcrumbLink
-            render={<Link to={chapterPath(activeChapter.folder)} />}
-            className="hover:text-primary"
-          >
-            {t("chapter.chapter")} {activeChapter.number}
+          <BreadcrumbLink asChild className="hover:text-primary">
+            <Link to={chapterPath(activeChapter.folder)}>
+              {t("chapter.chapter")} {activeChapter.number}
+            </Link>
           </BreadcrumbLink>
         ) : (
           <BreadcrumbPage>{t("chapter.chapter")} {activeChapter.number}</BreadcrumbPage>
@@ -333,15 +326,11 @@ function ChapterLayoutInner() {
   );
 
   return (
-    <div className="app-shell min-h-screen">
+    <div className="min-h-screen bg-background text-foreground">
       <Progress
-        className="fixed top-0 left-0 z-50 h-[3px] w-full gap-0"
+        className="fixed top-0 left-0 z-50 h-[3px] w-full rounded-none bg-muted"
         value={scrollPercent}
-      >
-        <ProgressTrack className="h-[3px] rounded-none bg-muted">
-          <ProgressIndicator className="rounded-none bg-primary" />
-        </ProgressTrack>
-      </Progress>
+      />
 
       <AppHeader
         breadcrumbs={breadcrumbs}
@@ -361,13 +350,14 @@ function ChapterLayoutInner() {
             <ScrollArea className="h-full">
               <div className="space-y-5 pb-8">
                 <Button
+                  asChild
                   className="w-full justify-start lg:hidden"
-                  onClick={() => setMenuOpen(false)}
-                  render={<Link to={homePath()} />}
                   variant="outline"
                 >
-                  <Home className="size-4" />
-                  {t("chapter.allChapters")}
+                  <Link to={homePath()} onClick={() => setMenuOpen(false)}>
+                    <Home className="size-4" />
+                    {t("chapter.allChapters")}
+                  </Link>
                 </Button>
 
                 <InputGroup>
@@ -495,20 +485,22 @@ function ChapterLayoutInner() {
                 {!activeSection && activeChapter.sections.length > 0 ? (
                   <section className="not-prose mt-10 grid gap-3 sm:grid-cols-2">
                     {activeChapter.sections.map((section) => (
-                      <Card
+                      <Link
                         key={section.id}
-                        className="group transition-all duration-150 hover:border-primary/60"
-                        render={<Link to={chapterPath(activeChapter.folder, section.id)} />}
+                        to={chapterPath(activeChapter.folder, section.id)}
                       >
-                        <CardHeader className="gap-2">
-                          <CardTitle className="text-sm group-hover:text-primary transition-colors">
-                            <LatexText text={section.title} />
-                          </CardTitle>
-                          <CardDescription className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                            {t("chapter.openSection")} <ChevronRight className="size-3.5" />
-                          </CardDescription>
-                        </CardHeader>
-                      </Card>
+                        <Card className="group h-full transition-all duration-150 hover:border-primary/60">
+                          <CardHeader className="gap-2">
+                            <CardTitle className="text-sm group-hover:text-primary transition-colors">
+                              <LatexText text={section.title} />
+                            </CardTitle>
+                            <CardDescription className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                              {t("chapter.openSection")}{" "}
+                              <ChevronRight className="size-3.5" />
+                            </CardDescription>
+                          </CardHeader>
+                        </Card>
+                      </Link>
                     ))}
                   </section>
                 ) : null}
@@ -516,16 +508,13 @@ function ChapterLayoutInner() {
 
               <div className="mt-16 flex flex-wrap gap-4 items-center justify-between border-t border-border pt-8 pb-12">
                 {prevNav ? (
-                  <Card
-                    className="group max-w-[280px] w-full hover:border-primary transition-all duration-200"
-                    render={
-                      <button
-                        type="button"
-                        aria-keyshortcuts="ArrowLeft ["
-                        onClick={() => navigate(prevNav.path)}
-                      />
-                    }
-                  >
+                  <Card className="group max-w-[280px] w-full hover:border-primary transition-all duration-200">
+                    <button
+                      type="button"
+                      aria-keyshortcuts="ArrowLeft ["
+                      className="w-full text-left"
+                      onClick={() => navigate(prevNav.path)}
+                    >
                     <CardContent className="flex flex-col items-start gap-1 p-4.5 text-left">
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground group-hover:text-primary transition-colors">
                         <ChevronLeft className="size-3.5" /> {prevNav.label}
@@ -537,22 +526,20 @@ function ChapterLayoutInner() {
                         <LatexText text={prevNav.title} />
                       </span>
                     </CardContent>
+                    </button>
                   </Card>
                 ) : (
                   <div className="w-full max-w-[280px]" />
                 )}
 
                 {nextNav ? (
-                  <Card
-                    className="group max-w-[280px] w-full hover:border-primary transition-all duration-200"
-                    render={
-                      <button
-                        type="button"
-                        aria-keyshortcuts="ArrowRight ]"
-                        onClick={() => navigate(nextNav.path)}
-                      />
-                    }
-                  >
+                  <Card className="group max-w-[280px] w-full hover:border-primary transition-all duration-200">
+                    <button
+                      type="button"
+                      aria-keyshortcuts="ArrowRight ]"
+                      className="w-full text-right"
+                      onClick={() => navigate(nextNav.path)}
+                    >
                     <CardContent className="flex flex-col items-end gap-1 p-4.5 text-right">
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground group-hover:text-primary transition-colors">
                         {nextNav.label}
@@ -565,6 +552,7 @@ function ChapterLayoutInner() {
                         <LatexText text={nextNav.title} />
                       </span>
                     </CardContent>
+                    </button>
                   </Card>
                 ) : (
                   <div className="w-full max-w-[280px]" />

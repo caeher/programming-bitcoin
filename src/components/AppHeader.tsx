@@ -2,15 +2,10 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Code2, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ProgressTransfer } from "./ProgressTransfer";
 import { CommandPalette } from "./CommandPalette";
-import { Button } from "@/components/ui/button";
-import {
-  Breadcrumb,
-  BreadcrumbList,
-} from "@/components/ui/breadcrumb";
+import { Breadcrumb, BreadcrumbList, Button } from "@caeher/ui";
 import { githubUrl } from "../lib/constants";
 import { useLocale } from "../context/LocaleContext";
 
@@ -94,25 +89,28 @@ export function AppHeader({
         <div className="flex items-center gap-2 shrink-0">
           <CommandPalette />
           <Button
-            render={<Link to={practicePath()} />}
+            asChild
             size="sm"
             variant="outline"
             className="hidden sm:inline-flex"
           >
-            <Code2 className="size-4" />
-            {t("header.practice")}
+            <Link to={practicePath()}>
+              <Code2 className="size-4" />
+              {t("header.practice")}
+            </Link>
           </Button>
           <LanguageSwitcher />
-          <ThemeToggle />
           <ProgressTransfer />
 
           <Button
-            render={<a href={githubUrl} target="_blank" rel="noreferrer" />}
+            asChild
             size="icon"
             title={t("header.github")}
             aria-label={t("header.github")}
           >
-            <GithubIcon className="size-4.5" aria-hidden="true" />
+            <a href={githubUrl} target="_blank" rel="noreferrer">
+              <GithubIcon className="size-4.5" aria-hidden="true" />
+            </a>
           </Button>
         </div>
       </div>
